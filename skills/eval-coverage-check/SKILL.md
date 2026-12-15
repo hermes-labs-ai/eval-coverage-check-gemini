@@ -29,4 +29,12 @@ For JSON exports from Inspect, use full logs exported locally with `inspect log 
 
 Report a denominator, the observed gap or change, the limits of the evidence, and one next check. When the plan or scorer is unverified, qualify the result.
 
+## Prepare a synthetic replay when requested
+
+If the user wants someone else to reproduce a coverage gap, first explain what the counts establish. For a single run, offer a compact JSON object they can inspect and paste into **Edit counts or replay a GitHub report** in the [browser editor](https://hermes-labs-ai.github.io/eval-coverage-check-action/#replay). Never open a data-bearing URL, upload data or post a report. Remind them that counts may be sensitive and visible to anyone with a generated link. The editor can generate a synthetic GitHub workflow.
+
+- Use only complete aggregate evidence. Ask about missing fields instead of inferring them from a percentage. For paired reports use one specified side at a time. Explain that single-run counts cannot reproduce paired changes.
+- Take only nonzero integers from the ten `states` fields (`pass`, `fail`, `scored`, `explicit_unscored`, `no_scorer_result`, `error_with_score`, `error_with_unscored`, `error_without_score`, `missing_record`, `ambiguous_record`). They must sum to `planned_cases` between 1 and 10,000. Preserve nonzero `unknown_records`, `duplicate_identities` and `duplicate_extra_records` from `anomalies` separately. Reject negative, malformed or inconsistent counts. Keep `run_status` only for `cancelled`, `started` or `error`. Omit `success` or `not_supplied`. If another status appears, stop and check the receipt.
+- Flatten only those values. Never include hashes, identifiers, filenames, messages, logs or arbitrary fields. For example, a successful run with two planned cases, one pass, one missing record and no anomalies gives `{"pass":1,"missing_record":1}`. Have the reviewer compare the synthetic result with the reported counts before using it. A replay cannot verify the original run.
+
 See the [checker documentation](https://github.com/hermes-labs-ai/eval-coverage-check#readme) for the receipt contract and reproducible examples.
