@@ -4,6 +4,10 @@ Explain missing scores and case-level regressions from an aggregate evaluation r
 
 **[Try a missing score in the browser](https://hermes-labs-ai.github.io/eval-coverage-check-action/#counts=%7B%22pass%22%3A1%2C%22missing_record%22%3A1%7D)** before installing anything. One of two cases has a score. Edit the counts to `{"pass":1,"fail":1}` and run again. Both now have scores, even though the second answer is wrong.
 
+## Did unchanged accuracy hide a regression?
+
+[Try two runs at 50% accuracy](https://hermes-labs-ai.github.io/eval-coverage-check/#pair=%7B%22ci%22%3A1%2C%22ic%22%3A1%7D). Choose **Run synthetic comparison**. Of two planned cases, one improved and one regressed. Change improvements to zero and run again. You should see one regression in one planned case. **Download review note** saves a new example you can share separately from the original evidence.
+
 ## Install
 
 ```sh
@@ -13,12 +17,18 @@ gemini skills list
 
 The extension installs one on-demand skill. The [Eval Coverage Check](https://github.com/hermes-labs-ai/eval-coverage-check) checker runs separately in your terminal and produces receipts locally. The extension adds no hooks, shell scripts, or MCP servers. Keep raw logs and per-case details outside your Gemini conversation. Share only the receipt fields you intend to discuss.
 
+You can also preview the same instructions from GitHub CLI without installing the extension.
+
+```sh
+gh skill preview hermes-labs-ai/eval-coverage-check-gemini eval-coverage-check@v0.3.0
+```
+
 ## Try a missing-score example
 
 Use Python 3.10+ in a fresh environment. The synthetic input below uses integer `1` and string `"1"` as two distinct case IDs.
 
 ```sh
-python -m pip install eval-coverage-check==0.3.0
+python -m pip install eval-coverage-check==0.4.1
 cat > run.json <<'JSON'
 {
   "schema_version": 1,
@@ -44,4 +54,20 @@ Try asking Gemini after a single-run check.
 
 The expected counts are `{"pass":1,"missing_record":1}`. Paste just that object into **Edit counts or replay a GitHub report** in the [replay editor](https://hermes-labs-ai.github.io/eval-coverage-check-action/#replay) and select **Run these counts**. The result offers a browser link and a [GitHub Actions workflow](https://github.com/marketplace/actions/eval-coverage-check) that recreate the gap with synthetic cases. Readers can edit their own copy. Share only counts you can disclose. Anyone with the link can read them.
 
-See the [checker examples](https://github.com/hermes-labs-ai/eval-coverage-check#readme) for Inspect, Pydantic Evals, and paired comparisons. This extension has its own version and currently documents checker 0.3.0.
+## Review an Inspect AI regression
+
+For two full Inspect JSON exports, run the checker locally. Use your saved plan of case IDs and epochs, the baseline first and your exact scorer key in place of `match`.
+
+```sh
+eval-coverage-check pair --markdown --fail-on-regression -- before.json after.json planned.json match
+```
+
+The command prints a review note. Exit 3 flags a regression in a complete comparison. Exit 1 means incomplete or held evidence. Check the counts before sending anyone the note. Its link carries counts and the hold decision, which may remain in browser history. The synthetic cases reproduce the totals without exposing prompts or answers.
+
+Try asking the skill with just the aggregate fields.
+
+> Both runs scored 50%. Two of two cases were comparable, with ci=1 and ic=1. What changed and what should I check before release?
+
+One previously correct case regressed. The other improved. Verify that both runs used the same task and scoring criteria before attributing the changes to the model.
+
+See the [checker examples](https://github.com/hermes-labs-ai/eval-coverage-check#readme) for Inspect, Pydantic Evals, and paired comparisons. This extension has its own version and currently documents checker 0.4.1.
