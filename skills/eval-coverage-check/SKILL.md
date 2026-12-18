@@ -9,7 +9,7 @@ Start with the user's decision and the receipt for the relevant run or compariso
 
 ## Produce a receipt locally
 
-The extension provides this workflow. Install the separately released checker in a dedicated Python 3.10+ environment with `python -m pip install eval-coverage-check==0.4.1`. For native Inspect `.eval` files, use Python 3.11+ and run `python -m pip install 'eval-coverage-check[inspect]==0.4.1'` in a separate environment.
+The extension provides this workflow. Install the separately released checker in a dedicated Python 3.10+ environment with `python -m pip install eval-coverage-check==0.4.2`. For native Inspect `.eval` files, use Python 3.11+ and run `python -m pip install 'eval-coverage-check[inspect]==0.4.2'` in a separate environment.
 
 Choose the command that matches the input. Use an independently saved roster of intended IDs and epochs for Inspect logs. Choose one attempt per file and name the exact scorer key. Keep the original plan if you rerun missing cases.
 
@@ -20,6 +20,12 @@ eval-coverage-check pair --fail-on-regression before.json after.json planned.jso
 ```
 
 For JSON exports from Inspect, use full logs exported locally with `inspect log dump`. The base package handles those exports and avoids the optional Inspect reader. The names above are examples. Ask the user to substitute their own paths and scorer when needed.
+
+## After rescoring an Inspect log
+
+If the checker reports a repeated scorer name, stop. A key such as `match` can mix grades from different scoring passes. A suffix such as `match1` may appear on only some cases. Do not combine keys or infer which pass a grade came from. Exit `2` gives no receipt to interpret or replay.
+
+Keep the original log and plan. Ask the user to give each scorer a distinct name or score a separate copy with one scorer. Then rerun the check against the original roster.
 
 ## Read the result
 
@@ -39,7 +45,7 @@ If the user wants someone else to reproduce a coverage gap, first explain what t
 
 ## Compare two runs with unchanged accuracy
 
-When the user wants a paired replay, keep both exports and the planned roster outside chat. Ask the user to run this locally with checker 0.4.1, using their own file paths and scorer in place of `match`. Verify which run came first. Use the same planned cases, typed IDs and epochs for both runs. Never rebuild the plan from the overlap.
+When the user wants a paired replay, keep both exports and the planned roster outside chat. Ask the user to run this locally with checker 0.4.2, using their own file paths and scorer in place of `match`. Verify which run came first. Use the same planned cases, typed IDs and epochs for both runs. Never rebuild the plan from the overlap.
 
 ```sh
 eval-coverage-check pair --markdown --fail-on-regression -- before.json after.json planned.json match

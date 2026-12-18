@@ -17,10 +17,10 @@ gemini skills list
 
 The extension installs one on-demand skill. The [Eval Coverage Check](https://github.com/hermes-labs-ai/eval-coverage-check) checker runs separately in your terminal and produces receipts locally. The extension adds no hooks, shell scripts, or MCP servers. Keep raw logs and per-case details outside your Gemini conversation. Share only the receipt fields you intend to discuss.
 
-You can also preview the same instructions from GitHub CLI without installing the extension.
+Preview the skill on the default branch without installing the extension.
 
 ```sh
-gh skill preview hermes-labs-ai/eval-coverage-check-gemini eval-coverage-check@v0.3.0
+gh skill preview hermes-labs-ai/eval-coverage-check-gemini eval-coverage-check
 ```
 
 ## Try a missing-score example
@@ -28,7 +28,7 @@ gh skill preview hermes-labs-ai/eval-coverage-check-gemini eval-coverage-check@v
 Use Python 3.10+ in a fresh environment. The synthetic input below uses integer `1` and string `"1"` as two distinct case IDs.
 
 ```sh
-python -m pip install eval-coverage-check==0.4.1
+python -m pip install eval-coverage-check==0.4.2
 cat > run.json <<'JSON'
 {
   "schema_version": 1,
@@ -56,13 +56,15 @@ The expected counts are `{"pass":1,"missing_record":1}`. Paste just that object 
 
 ## Review an Inspect AI regression
 
+**After rescoring an Inspect log**, a key such as `match` can contain grades from different scoring passes. A later grade may appear as `match1` on only some cases. Checker 0.4.2 rejects ambiguous keys with exit 2 and produces no receipt. Keep the original log and roster. Use distinct scorer names or score a separate copy with a single scorer before comparing runs.
+
 For two full Inspect JSON exports, run the checker locally. Use your saved plan of case IDs and epochs, the baseline first and your exact scorer key in place of `match`.
 
 ```sh
 eval-coverage-check pair --markdown --fail-on-regression -- before.json after.json planned.json match
 ```
 
-The command prints a review note. Exit 3 flags a regression in a complete comparison. Exit 1 means incomplete or held evidence. Check the counts before sending anyone the note. Its link carries counts and the hold decision, which may remain in browser history. The synthetic cases reproduce the totals without exposing prompts or answers.
+When the checker produces a receipt, the command prints a review note. Exit 3 flags a regression in a complete comparison. Exit 1 means incomplete or held evidence. Check the counts before sending anyone the note. Its link carries counts and the hold decision, which may remain in browser history. The synthetic cases reproduce the totals without exposing prompts or answers.
 
 Try asking the skill with just the aggregate fields.
 
@@ -70,4 +72,4 @@ Try asking the skill with just the aggregate fields.
 
 One previously correct case regressed. The other improved. Verify that both runs used the same task and scoring criteria before attributing the changes to the model.
 
-See the [checker examples](https://github.com/hermes-labs-ai/eval-coverage-check#readme) for Inspect, Pydantic Evals, and paired comparisons. This extension has its own version and currently documents checker 0.4.1.
+See the [checker examples](https://github.com/hermes-labs-ai/eval-coverage-check#readme) for Inspect, Pydantic Evals, and paired comparisons. This extension has its own version and currently documents checker 0.4.2.
